@@ -116,7 +116,7 @@ bool hw_servos_apply(float pan_rad, float tilt_rad)
 
 bool hw_read_battery(float *volts)
 {
-  // ADS7830 single-ended command for the channel (see Code/Server-pi5/ADC.py).
+  // ADS7830 single-ended command for the channel (see Code/Server/adc.py).
   const uint8_t ch = BATTERY_ADC_CH;
   const uint8_t cmd = 0x84 | ((((ch << 2) | (ch >> 1)) & 0x07) << 4);
   uint8_t value = 0;

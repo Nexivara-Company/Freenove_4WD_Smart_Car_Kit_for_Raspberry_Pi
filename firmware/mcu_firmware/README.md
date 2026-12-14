@@ -31,7 +31,8 @@ task decides what the motors get.
 ## Pin map
 
 The map is in [`src/config.h`](src/config.h). Motor and servo channels and the battery ADC
-come from the Freenove code (`Code/Server-pi5`). **The Pico GP numbers are a proposal:**
+come from the Freenove code (`Code/Server`). The battery values assume connection board
+PCB V1.0; see the note in `config.h` for V2.0. **The Pico GP numbers are a proposal:**
 set them to match the GPIO adapter as built. Before you connect anything, measure every
 line (R5). The HC-SR04 echo is 5 V and needs a divider.
 

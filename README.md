@@ -1,3 +1,51 @@
+# Nexivara fork: ROS 2 + micro-ROS mecanum robot
+
+This fork builds on the Freenove 4WD Smart Car kit (mecanum wheel version). It adds a
+real-time control stack: a **Raspberry Pi Pico 2 W** runs the motors and sensors under
+FreeRTOS, and a **Raspberry Pi 5** runs **ROS 2 Jazzy** on top. The same launch file
+drives either a **MuJoCo digital twin** or the real robot.
+
+```
+teleop ─► twist_mux ─► mecanum_drive_controller ─► mecanum_hardware ──/mcu/*──┐
+                                                                              │
+                            use_sim:=true  ─► MuJoCo MCU simulator ◄──────────┤
+                            use_sim:=false ─► micro-ROS agent ─USB─► Pico 2 W ┘
+                                                                      │ I2C
+                                                         PCA9685 motors/servos, ADS7830
+```
+
+## What's added
+
+| Folder | What it does |
+|---|---|
+| [`firmware/mcu_firmware`](firmware/mcu_firmware) | Pico 2 W firmware in C (Pico SDK, FreeRTOS, micro-ROS). Runs motor PWM through the PCA9685, pan-tilt servos, ultrasonic and IR line sensors, battery reading and e-stop. A 100 Hz control task stops the motors within 200 ms of the last command, and a hardware watchdog resets the chip if that task stalls. |
+| [`ros2_ws`](ros2_ws) | ROS 2 Jazzy workspace with custom messages (`mecanum_interfaces`), URDF/xacro and the generated MuJoCo model (`mecanum_description`), a ros2_control `SystemInterface` (`mecanum_hardware`), and the launch and controller config (`mecanum_bringup`). |
+| [`tools`](tools) | Pico 2 W health checks: an on-board MicroPython test (I2C, ADC, Wi-Fi, clocks) and a host-side runner that talks to it over USB serial. |
+
+## Highlights
+
+- **Same code for sim and real.** `use_sim` is the only switch, so controllers and teleop are tested against the MuJoCo twin before they touch hardware.
+- **Safety in the MCU, not the PC.** The command watchdog, e-stop latch (it re-arms only after a zero command) and PCA9685 fault recovery all run on the Pico, separate from the micro-ROS link.
+- **One source of truth for geometry.** The URDF, the MuJoCo model and the drive kinematics all read `mecanum_description/config/dimensions.yaml`.
+
+## Getting started
+
+- Simulation: see [`ros2_ws/README.md`](ros2_ws/README.md#quick-start-simulation)
+- Firmware build and flashing: see [`firmware/mcu_firmware/README.md`](firmware/mcu_firmware/README.md)
+
+## Staying in sync with Freenove
+
+Freenove's own code (`Code/`, `Application/`, tutorials) is unchanged and is merged from
+[the original repository](https://github.com/Freenove/Freenove_4WD_Smart_Car_Kit_for_Raspberry_Pi).
+Everything below the line is Freenove's original README.
+
+This fork is shared under the same
+[CC BY-NC-SA 3.0](http://creativecommons.org/licenses/by-nc-sa/3.0/) license as the original.
+The Freenove name and logo belong to Freenove Creative Technology Co., Ltd. This fork is
+not affiliated with or endorsed by Freenove.
+
+---
+
 ## Freenove 4WD Smart Car Kit for Raspberry Pi
 
 

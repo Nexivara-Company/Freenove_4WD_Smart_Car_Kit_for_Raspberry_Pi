@@ -2,7 +2,8 @@
 //
 // The Pico replaces the Pi on the board's 40-pin header through a GPIO
 // adapter (ADR-007). The "Pi BCM" column is what the original Freenove code
-// uses (Code/Server-pi5); the Pico GP number is what you wire it to.
+// uses (Code/Server; Code/Server-pi5 before the 2025 Freenove update); the
+// Pico GP number is what you wire it to.
 // GP numbers are a PROPOSAL: change them to match the adapter as built and
 // record it in the Hardware BOM & Wiring doc.
 //
@@ -44,7 +45,7 @@
 #define PIN_ESTOP          11    // -1 to disable
 #define ESTOP_ACTIVE_HIGH  1
 
-// ---- Motors (PCA9685 channels, from Code/Server-pi5/Motor.py) -------------
+// ---- Motors (PCA9685 channels, from Code/Server/motor.py) ----------------
 // For each wheel: the channel that is PWM'd to go forward, and the one for reverse.
 // Order FL, FR, RL, RR.
 #define MOTOR_CH_FWD       {1, 7, 2, 5}
@@ -55,7 +56,7 @@
 #define MOTOR_MIN_DUTY     500     // PWM counts below which a TT motor does not turn (GUESS)
 #define MOTOR_MAX_DUTY     4095
 
-// ---- Pan-tilt servos (PCA9685 channels 8/9, Code/Server-pi5/servo.py) -----
+// ---- Pan-tilt servos (PCA9685 channels 8/9, Code/Server/servo.py) --------
 #define SERVO_CH_PAN       8
 #define SERVO_CH_TILT      9
 #define PAN_MIN_DEG        10.0f
@@ -64,7 +65,10 @@
 #define TILT_MAX_DEG       150.0f
 #define SERVO_ERROR_DEG    10.0f   // Freenove's mounting offset
 
-// ---- Battery (ADS7830 channel 2, x3 divider, Code/Server-pi5/ADC.py) ------
+// ---- Battery (ADS7830 channel 2, Code/Server/adc.py) ----------------------
+// These values are for connection board PCB V1.0 (3.3 V reference, x3 divider).
+// PCB V2.0 uses a 5.2 V reference and a x2 divider: change BATTERY_DIVIDER and
+// the 3.3f reference in hw_read_battery() (hw.c) if you have a V2.0 board.
 #define BATTERY_ADC_CH     2
 #define BATTERY_DIVIDER    3.0f
 #define BATTERY_LOW_V      6.4f    // 2S Li-ion
