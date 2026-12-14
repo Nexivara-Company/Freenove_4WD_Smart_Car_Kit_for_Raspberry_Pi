@@ -1,0 +1,126 @@
+<?xml version="1.0"?>
+<!--
+  Freenove 4WD mecanum robot. Dimensions come from config/dimensions.yaml
+  (currently GUESSES, see that file). base_link sits at the wheel axle height,
+  centred between the four wheels; base_footprint is its projection on the floor.
+-->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="mecanum_robot">
+
+  <xacro:arg name="serial_port" default="/dev/ttyACM0"/>
+
+  <xacro:property name="d" value="${xacro.load_yaml('$(find mecanum_description)/config/dimensions.yaml')}"/>
+  <xacro:property name="r"  value="${d['wheel']['radius']}"/>
+  <xacro:property name="ww" value="${d['wheel']['width']}"/>
+  <xacro:property name="wm" value="${d['wheel']['mass']}"/>
+  <xacro:property name="lx" value="${d['wheel']['separation_x'] / 2}"/>
+  <xacro:property name="ly" value="${d['wheel']['separation_y'] / 2}"/>
+  <xacro:property name="c"  value="${d['chassis']}"/>
+
+  <material name="chassis_black"><color rgba="0.12 0.12 0.12 1"/></material>
+  <material name="wheel_yellow"><color rgba="0.95 0.75 0.10 1"/></material>
+  <material name="sensor_blue"><color rgba="0.20 0.40 0.85 1"/></material>
+
+  <!-- Base -->
+  <link name="base_footprint"/>
+
+  <joint name="base_footprint_joint" type="fixed">
+    <parent link="base_footprint"/>
+    <child link="base_link"/>
+    <origin xyz="0 0 ${r}" rpy="0 0 0"/>
+  </joint>
+
+  <link name="base_link">
+    <visual>
+      <origin xyz="0 0 ${c['z_offset']}"/>
+      <geometry><box size="${c['length']} ${c['width']} ${c['height']}"/></geometry>
+      <material name="chassis_black"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 ${c['z_offset']}"/>
+      <geometry><box size="${c['length']} ${c['width']} ${c['height']}"/></geometry>
+    </collision>
+    <inertial>
+      <origin xyz="0 0 ${c['z_offset']}"/>
+      <mass value="${c['mass']}"/>
+      <inertia ixx="${c['mass'] * (c['width']**2 + c['height']**2) / 12}" ixy="0" ixz="0"
+               iyy="${c['mass'] * (c['length']**2 + c['height']**2) / 12}" iyz="0"
+               izz="${c['mass'] * (c['length']**2 + c['width']**2) / 12}"/>
+    </inertial>
+  </link>
+
+  <!-- Wheels: continuous joints about +y, so positive velocity drives the robot forward. -->
+  <xacro:macro name="wheel" params="prefix x y">
+    <joint name="${prefix}_wheel_joint" type="continuous">
+      <parent link="base_link"/>
+      <child link="${prefix}_wheel_link"/>
+      <origin xyz="${x} ${y} 0" rpy="0 0 0"/>
+      <axis xyz="0 1 0"/>
+      <limit effort="1.0" velocity="${d['wheel']['max_velocity']}"/>
+    </joint>
+    <link name="${prefix}_wheel_link">
+      <visual>
+        <origin rpy="${pi/2} 0 0"/>
+        <geometry><cylinder radius="${r}" length="${ww}"/></geometry>
+        <material name="wheel_yellow"/>
+      </visual>
+      <collision>
+        <origin rpy="${pi/2} 0 0"/>
+        <geometry><cylinder radius="${r}" length="${ww}"/></geometry>
+      </collision>
+      <inertial>
+        <origin rpy="${pi/2} 0 0"/>
+        <mass value="${wm}"/>
+        <inertia ixx="${wm * (3*r*r + ww*ww) / 12}" ixy="0" ixz="0"
+                 iyy="${wm * (3*r*r + ww*ww) / 12}" iyz="0"
+                 izz="${wm * r * r / 2}"/>
+      </inertial>
+    </link>
+  </xacro:macro>
+
+  <xacro:wheel prefix="front_left"  x="${lx}"  y="${ly}"/>
+  <xacro:wheel prefix="front_right" x="${lx}"  y="${-ly}"/>
+  <xacro:wheel prefix="rear_left"   x="${-lx}" y="${ly}"/>
+  <xacro:wheel prefix="rear_right"  x="${-lx}" y="${-ly}"/>
+
+  <!-- Sensors. The pan-tilt servos are modelled as fixed (centred) until a
+       pan-tilt state is published; then turn these into revolute joints. -->
+  <joint name="ultrasonic_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="ultrasonic_link"/>
+    <origin xyz="${d['ultrasonic']['x']} 0 ${d['ultrasonic']['z']}"/>
+  </joint>
+  <link name="ultrasonic_link">
+    <visual>
+      <geometry><box size="0.015 0.045 0.020"/></geometry>
+      <material name="sensor_blue"/>
+    </visual>
+  </link>
+
+  <joint name="camera_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="camera_link"/>
+    <origin xyz="${d['camera']['x']} 0 ${d['camera']['z']}"/>
+  </joint>
+  <link name="camera_link">
+    <visual>
+      <geometry><box size="0.010 0.025 0.025"/></geometry>
+      <material name="sensor_blue"/>
+    </visual>
+  </link>
+
+  <xacro:macro name="line_sensor" params="name y">
+    <joint name="line_${name}_joint" type="fixed">
+      <parent link="base_link"/>
+      <child link="line_${name}_link"/>
+      <origin xyz="${d['line_sensors']['x']} ${y} ${-r + 0.010}"/>
+    </joint>
+    <link name="line_${name}_link"/>
+  </xacro:macro>
+  <xacro:line_sensor name="left"   y="${d['line_sensors']['spacing_y']}"/>
+  <xacro:line_sensor name="center" y="0"/>
+  <xacro:line_sensor name="right"  y="${-d['line_sensors']['spacing_y']}"/>
+
+  <xacro:include filename="$(find mecanum_description)/urdf/mecanum.ros2_control.xacro"/>
+  <xacro:mecanum_ros2_control serial_port="$(arg serial_port)"
+                              max_velocity="${d['wheel']['max_velocity']}"/>
+</robot>

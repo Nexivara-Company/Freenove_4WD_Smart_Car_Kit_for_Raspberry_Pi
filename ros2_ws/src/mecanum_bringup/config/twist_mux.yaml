@@ -1,0 +1,24 @@
+# twist_mux: highest priority wins; an input is dropped after `timeout` s of silence.
+# Output: cmd_vel_mux (geometry_msgs/Twist) -> cmd_vel_stamper -> controller reference.
+# The safety_node (mecanum_safety, separate deliverable) will sit after the mux.
+twist_mux:
+  ros__parameters:
+    topics:
+      joystick:
+        topic: cmd_vel_joy
+        timeout: 0.5
+        priority: 100
+      keyboard:
+        topic: cmd_vel_key
+        timeout: 0.5
+        priority: 90
+      navigation:
+        topic: cmd_vel_nav
+        timeout: 0.5
+        priority: 10
+    locks:
+      # Publish std_msgs/Bool true on /e_stop to block all inputs (software stop).
+      e_stop:
+        topic: e_stop
+        timeout: 0.0
+        priority: 255

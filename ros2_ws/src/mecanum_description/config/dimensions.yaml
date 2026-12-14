@@ -1,0 +1,39 @@
+# Single source of truth for the robot's geometry and limits.
+# Read by: the URDF (xacro.load_yaml), the MJCF generator, the bringup launch
+# (mecanum_drive_controller kinematics) and the MuJoCo MCU simulator.
+#
+# ALL VALUES BELOW ARE GUESSES for the Freenove 4WD kit with mecanum wheels
+# and must be replaced with measurements (brief deliverable: "measured
+# dimensions"). Each line says how to measure it. Units: m, kg, rad/s.
+
+wheel:
+  radius: 0.0325          # GUESS (65 mm wheel). Measure: roll 10 turns, distance / (20*pi)
+  width: 0.026            # GUESS. Caliper across the rollers
+  mass: 0.045             # GUESS. Kitchen scale, one wheel with hub
+  # Distance between front and rear axles (wheelbase), centre to centre.
+  separation_x: 0.145     # GUESS. Measure axle centre to axle centre
+  # Distance between left and right wheel centres (track), mid-width to mid-width.
+  separation_y: 0.165     # GUESS. Measure outer edge to outer edge, minus one wheel width
+  max_velocity: 20.0      # GUESS: TT 1:48 motor ~200 rpm under load. Measure at full PWM, wheels off the ground
+
+chassis:
+  length: 0.240           # GUESS. Overall plate length
+  width: 0.120            # GUESS. Plate width (between the wheels)
+  height: 0.050           # GUESS. Lower plate to top of the board/battery stack
+  z_offset: 0.022         # GUESS. Chassis box centre above the wheel axle
+  mass: 0.77              # GUESS. Whole robot (~0.95 kg with Pi 5, Pico, batteries) minus 4 wheels
+
+ultrasonic:               # HC-SR04 on the pan servo, front of the robot
+  x: 0.115                # GUESS, from base_link (centre of the axles)
+  z: 0.040                # GUESS
+  min_range: 0.02
+  max_range: 3.0
+  field_of_view: 0.26     # ~15 deg (HC-SR04 datasheet)
+
+camera:                   # Pi camera on the pan-tilt head
+  x: 0.095                # GUESS
+  z: 0.085                # GUESS
+
+line_sensors:             # three IR sensors under the front edge
+  x: 0.105                # GUESS
+  spacing_y: 0.017        # GUESS, centre to centre

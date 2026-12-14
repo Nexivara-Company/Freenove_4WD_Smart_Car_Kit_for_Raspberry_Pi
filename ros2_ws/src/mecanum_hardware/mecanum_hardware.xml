@@ -1,0 +1,10 @@
+<library path="mecanum_hardware">
+  <class name="mecanum_hardware/MecanumSystemHardware"
+         type="mecanum_hardware::MecanumSystemHardware"
+         base_class_type="hardware_interface::SystemInterface">
+    <description>
+      Four-wheel mecanum base. Sends WheelCommand to, and reads WheelState from,
+      the Pico 2 W (via micro-ROS) or the MuJoCo MCU simulator.
+    </description>
+  </class>
+</library>

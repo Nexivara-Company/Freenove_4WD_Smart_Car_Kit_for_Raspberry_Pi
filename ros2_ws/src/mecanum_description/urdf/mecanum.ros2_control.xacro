@@ -1,0 +1,41 @@
+<?xml version="1.0"?>
+<!--
+  The same hardware plugin is used in simulation and on the real robot: it
+  talks to an "MCU" over the /mcu/* topics. On the robot that MCU is the
+  Pico 2 W behind the micro-ROS agent; in simulation it is mujoco_mcu_sim.
+  use_sim:=true|false in mecanum_bringup only chooses which one is launched.
+-->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <xacro:macro name="mecanum_wheel_interface" params="name max_velocity">
+    <joint name="${name}_wheel_joint">
+      <command_interface name="velocity">
+        <param name="min">${-max_velocity}</param>
+        <param name="max">${max_velocity}</param>
+      </command_interface>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+  </xacro:macro>
+
+  <xacro:macro name="mecanum_ros2_control" params="serial_port max_velocity">
+    <ros2_control name="MecanumSystem" type="system">
+      <hardware>
+        <plugin>mecanum_hardware/MecanumSystemHardware</plugin>
+        <param name="command_topic">/mcu/wheel_command</param>
+        <param name="state_topic">/mcu/wheel_state</param>
+        <param name="status_topic">/mcu/status</param>
+        <!-- Wheel state older than this is treated as a lost link. -->
+        <param name="state_timeout_ms">250</param>
+        <param name="max_wheel_velocity">${max_velocity}</param>
+        <!-- Informational only: the micro-ROS agent owns the port. -->
+        <param name="serial_port">${serial_port}</param>
+      </hardware>
+      <!-- Order matters: it is the FL, FR, RL, RR order of WheelCommand. -->
+      <xacro:mecanum_wheel_interface name="front_left"  max_velocity="${max_velocity}"/>
+      <xacro:mecanum_wheel_interface name="front_right" max_velocity="${max_velocity}"/>
+      <xacro:mecanum_wheel_interface name="rear_left"   max_velocity="${max_velocity}"/>
+      <xacro:mecanum_wheel_interface name="rear_right"  max_velocity="${max_velocity}"/>
+    </ros2_control>
+  </xacro:macro>
+</robot>

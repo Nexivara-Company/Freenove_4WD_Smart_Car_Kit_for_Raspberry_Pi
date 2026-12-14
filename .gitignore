@@ -1,0 +1,16 @@
+# Local editor settings (contain machine-specific paths)
+.vscode/
+
+# Python bytecode
+__pycache__/
+*.pyc
+
+# ROS 2 / CMake build output
+ros2_ws/build/
+ros2_ws/install/
+ros2_ws/log/
+firmware/mcu_firmware/build/
+
+# Kept out of the public repo
+PXL_*.jpg
+n8n_CameraInt/
