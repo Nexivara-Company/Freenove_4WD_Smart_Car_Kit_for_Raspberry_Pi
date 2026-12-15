@@ -58,6 +58,7 @@ flowchart TB
 |---|---|
 | [`firmware/mcu_firmware`](firmware/mcu_firmware) | Pico 2 W firmware in C (Pico SDK, FreeRTOS, micro-ROS). Runs motor PWM through the PCA9685, pan-tilt servos, ultrasonic and IR line sensors, battery reading and e-stop. A 100 Hz control task stops the motors within 200 ms of the last command, and a hardware watchdog resets the chip if that task stalls. |
 | [`ros2_ws`](ros2_ws) | ROS 2 Jazzy workspace with custom messages (`mecanum_interfaces`), URDF/xacro and the generated MuJoCo model (`mecanum_description`), a ros2_control `SystemInterface` (`mecanum_hardware`), and the launch and controller config (`mecanum_bringup`). |
+| [`project`](project) | Program documents: the [Program Charter](project/charter.md) (purpose, vision and mission, architecture) and the [Roadmap](project/roadmap.md) (five phases, their gates, project dependencies). |
 | [`tools`](tools) | Pico 2 W health checks: an on-board MicroPython test (I2C, ADC, Wi-Fi, clocks) and a host-side runner that talks to it over USB serial. |
 
 ## Highlights
