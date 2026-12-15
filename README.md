@@ -1,13 +1,29 @@
-# Nexivara fork: ROS 2 + micro-ROS mecanum robot
+<div align="center">
+
+# Agent-Driven Mecanum Robot · ROS 2 + micro-ROS
+
+**A low-cost mecanum robot turned into a safe, simulation-matched platform for AI agents**
+
+![ROS 2](https://img.shields.io/badge/ROS%202-Jazzy-2f6fb0)
+![Firmware](https://img.shields.io/badge/firmware-FreeRTOS%20%2B%20micro--ROS-c0392b)
+![Simulation](https://img.shields.io/badge/simulation-MuJoCo-6a4ce2)
+![Status](https://img.shields.io/badge/status-Phase%201%20Foundation-1f8a4c)
+![License](https://img.shields.io/badge/license-CC%20BY--NC--SA%203.0-555555)
+
+<img src="docs/images/pi5_pico2w_render.png" width="800" alt="Render of the Raspberry Pi 5 and Pico 2 W mounted on the Freenove mecanum car board"/>
+
+</div>
+
+---
+
+## Overview
 
 This fork builds on the Freenove 4WD Smart Car kit (mecanum wheel version). It adds a
 real-time control stack: a **Raspberry Pi Pico 2 W** runs the motors and sensors under
 FreeRTOS, and a **Raspberry Pi 5** runs **ROS 2 Jazzy** on top. The same launch file
 drives either a **MuJoCo digital twin** or the real robot.
 
-<p align="center">
-  <img src="docs/images/pi5_pico2w_render.png" width="85%" alt="Render of the Raspberry Pi 5 and Pico 2 W mounted on the Freenove mecanum car board"/>
-</p>
+👉 **[Program Charter](project/charter.md)** and **[Roadmap](project/roadmap.md)**: purpose, architecture, the five phases and their gates.
 
 ```mermaid
 flowchart TB
