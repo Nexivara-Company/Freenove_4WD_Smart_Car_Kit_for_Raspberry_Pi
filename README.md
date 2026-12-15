@@ -5,13 +5,51 @@ real-time control stack: a **Raspberry Pi Pico 2 W** runs the motors and sensors
 FreeRTOS, and a **Raspberry Pi 5** runs **ROS 2 Jazzy** on top. The same launch file
 drives either a **MuJoCo digital twin** or the real robot.
 
-```
-teleop ─► twist_mux ─► mecanum_drive_controller ─► mecanum_hardware ──/mcu/*──┐
-                                                                              │
-                            use_sim:=true  ─► MuJoCo MCU simulator ◄──────────┤
-                            use_sim:=false ─► micro-ROS agent ─USB─► Pico 2 W ┘
-                                                                      │ I2C
-                                                         PCA9685 motors/servos, ADS7830
+<p align="center">
+  <img src="docs/images/pi5_pico2w_render.png" width="85%" alt="Render of the Raspberry Pi 5 and Pico 2 W mounted on the Freenove mecanum car board"/>
+</p>
+
+```mermaid
+flowchart TB
+    subgraph PI5["Raspberry Pi 5 · ROS 2 Jazzy"]
+        direction LR
+        TELEOP["Teleop / autonomy<br/>cmd_vel"] --> MUX["twist_mux"] --> STAMP["cmd_vel_stamper"] --> CTRL["mecanum_drive<br/>_controller"] --> HW["mecanum_hardware<br/>ros2_control"]
+    end
+
+    PI5 -- "use_sim:=true" --> SIM["MuJoCo MCU simulator<br/>digital twin"]
+    PI5 -- "use_sim:=false" --> AGENT["micro-ROS agent"]
+    AGENT <-- "USB serial · /mcu/wheel_command 50 Hz<br/>/mcu/wheel_state · /mcu/status" --> PICO
+
+    subgraph PICO["Raspberry Pi Pico 2 W · FreeRTOS + micro-ROS"]
+        direction LR
+        CTRLTASK["Control task 100 Hz<br/>150 ms command watchdog"]
+        WDT["Hardware watchdog<br/>resets on stall"]
+        CTRLTASK ~~~ WDT
+    end
+
+    ESTOP["E-stop<br/>cuts motor power"] -- "GPIO" --> PICO
+
+    subgraph BOARD["Freenove car board"]
+        direction LR
+        PCA["PCA9685 PWM"] --> MOTORS["4 × mecanum<br/>wheel motors"]
+        PCA --> SERVOS["Pan-tilt servos"]
+        ADC["ADS7830 ADC<br/>battery voltage"]
+        SENS["Ultrasonic ·<br/>IR line sensors"]
+        SERVOS ~~~ ADC ~~~ SENS
+    end
+
+    PICO -- "I2C: PCA9685, ADS7830<br/>GPIO: sensors" --> BOARD
+
+    classDef pi fill:#1f6f43,stroke:#0f3d24,color:#ffffff
+    classDef mcu fill:#2b5797,stroke:#15315c,color:#ffffff
+    classDef sim fill:#7a4ea3,stroke:#4b2d66,color:#ffffff
+    classDef hw fill:#f2f2f2,stroke:#888888,color:#222222
+    classDef safety fill:#c0392b,stroke:#7b1d14,color:#ffffff
+    class TELEOP,MUX,STAMP,CTRL,HW,AGENT pi
+    class CTRLTASK,WDT mcu
+    class SIM sim
+    class PCA,ADC,MOTORS,SERVOS,SENS hw
+    class ESTOP safety
 ```
 
 ## What's added
